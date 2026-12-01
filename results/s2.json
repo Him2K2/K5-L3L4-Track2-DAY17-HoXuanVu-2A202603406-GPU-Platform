@@ -1,0 +1,130 @@
+{
+  "time": 1796138548.3246796,
+  "matrix": {
+    "n": 8,
+    "seconds": {
+      "w1/sequential": 3.3037028999997347,
+      "w1/threads": 3.0672943999998097,
+      "w1/processes": 1.5267008999999234,
+      "w1/async": 3.6909402000001137,
+      "w2/sequential": 1.4094433999998728,
+      "w2/threads": 0.18896850000055565,
+      "w2/processes": 0.9489755999993577,
+      "w2/async": 1.4843063999996957,
+      "w3/sequential": 7.465197700000317,
+      "w3/threads": 0.767755699999725,
+      "w3/processes": 1.6004886000000624,
+      "w3/async": 0.9384675000001153
+    },
+    "time": 1796138504.3862016,
+    "fingerprint": {
+      "python": "3.12.0",
+      "os": "Windows 11",
+      "machine": "AMD64",
+      "cpu_count": 12,
+      "node_hash": "c02647266921",
+      "time": 1796138504.4612343,
+      "nvidia_smi": {
+        "name": "NVIDIA GeForce GTX 1650 Ti",
+        "driver": "616.64",
+        "memory": "4096 MiB",
+        "uuid_hash": "165f13c920c2"
+      },
+      "torch": "2.14.1+cu126",
+      "torch_cuda": "12.6",
+      "torch_hip": null,
+      "cuda_available": true,
+      "gpu": "NVIDIA GeForce GTX 1650 Ti",
+      "capability": [
+        7,
+        5
+      ],
+      "cudnn": 91002,
+      "mps_available": false
+    },
+    "predictions_sha": "a18bc46ff0cc58d5",
+    "predictions_mtime": 1796138469.6277611
+  },
+  "scale_w1_processes": {
+    "w": "w1",
+    "mode": "processes",
+    "seconds": {
+      "1": 3.3982396999999764,
+      "2": 1.9120441000004575,
+      "4": 1.3156339000006483,
+      "8": 1.2857141000004049
+    },
+    "time": 1796138530.6382673,
+    "fingerprint": {
+      "python": "3.12.0",
+      "os": "Windows 11",
+      "machine": "AMD64",
+      "cpu_count": 12,
+      "node_hash": "c02647266921",
+      "time": 1796138530.7062645,
+      "nvidia_smi": {
+        "name": "NVIDIA GeForce GTX 1650 Ti",
+        "driver": "616.64",
+        "memory": "4096 MiB",
+        "uuid_hash": "165f13c920c2"
+      },
+      "torch": "2.14.1+cu126",
+      "torch_cuda": "12.6",
+      "torch_hip": null,
+      "cuda_available": true,
+      "gpu": "NVIDIA GeForce GTX 1650 Ti",
+      "capability": [
+        7,
+        5
+      ],
+      "cudnn": 91002,
+      "mps_available": false
+    }
+  },
+  "shard": {
+    "n": 4,
+    "total": 6000,
+    "processed_once": 6000,
+    "duplicates": 0,
+    "missing": 0,
+    "per_worker": {
+      "0": 1520,
+      "1": 1561,
+      "2": 1467,
+      "3": 1452
+    },
+    "per_worker_s": {
+      "0": 0.848615200000495,
+      "1": 0.872266700000182,
+      "2": 0.8092333000004146,
+      "3": 0.8006745000002411
+    },
+    "wall_s": 2.4281130999997913,
+    "imbalance": 1.0406666666666666,
+    "time": 1796138540.650544
+  },
+  "autoscale_cpu_sim": {
+    "seed": 1673,
+    "cold_s": 20.0,
+    "p95_wait_s": 158,
+    "slo_violation_rate": 0.9568158168574402,
+    "worker_seconds": 242.0,
+    "late_task_seconds": 150152.0,
+    "cost": 30272.4,
+    "scale_changes": 0,
+    "served": 1922,
+    "time": 1796138545.3872488
+  },
+  "autoscale_queue_sim": {
+    "seed": 1673,
+    "cold_s": 20.0,
+    "p95_wait_s": 11,
+    "slo_violation_rate": 0.5936524453694069,
+    "worker_seconds": 1080.0,
+    "late_task_seconds": 7966.0,
+    "cost": 2673.2,
+    "scale_changes": 6,
+    "served": 1922,
+    "time": 1796138545.3882647
+  }
+}

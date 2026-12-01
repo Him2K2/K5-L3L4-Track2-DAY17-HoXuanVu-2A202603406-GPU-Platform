@@ -1,0 +1,53 @@
+app:
+  name: "Retail receipt OCR service"
+  one_line: "Chuỗi cửa hàng gửi ảnh hóa đơn, hệ thống OCR trả JSON để đồng bộ ERP."
+load:
+  peak_rps: 120
+  peak_to_avg: 3
+  slo_p95_ms: 250
+  assumption_why: "Ước lượng theo giờ cao điểm cuối ngày với nhiều điểm bán đẩy batch đồng thời."
+tiers:
+  - name: "api-gateway"
+    kind: "Deployment"
+    bound: "io"
+    load_share: 1.0
+    per_replica_rps: 80
+    target_util: 0.7
+    replicas_peak: 3
+    replicas_min: 1
+    latency_s: 0.06
+    in_flight: 7.2
+    cold_start_s: 5
+    scale_signal: "concurrency"
+    gpu: {type: none, per_replica: 0, sharing: none}
+  - name: "ocr-inference"
+    kind: "InferenceService"
+    bound: "gpu"
+    load_share: 1.0
+    per_replica_rps: 45
+    target_util: 0.75
+    replicas_peak: 4
+    replicas_min: 1
+    latency_s: 0.12
+    in_flight: 14.4
+    cold_start_s: 20
+    scale_signal: "queue_depth"
+    gpu: {type: "nvidia-t4", per_replica: 1, sharing: "time-slicing"}
+evidence:
+  from_s1: {X_gpu_img_s: 1846, T_cold_s: 0.2}
+  from_s2: {queue_policy_p95_wait_s: 11, cpu_policy_p95_wait_s: 158}
+cost:
+  gpu_hour_usd: 0.35
+  gpu_hours_per_day_min: 6
+  gpu_hours_per_day_peak: 32
+  usd_per_1k_requests: 0.42
+failure_modes:
+  - what: "Hàng đợi inference tăng đột biến do burst traffic + cold start"
+    detect: "queue depth, p95 wait và cảnh báo SLO trong Prometheus"
+    respond: "pre-warm replica nền + queue-based autoscaling"
+  - what: "Pod GPU OOM khi batch bất thường lớn"
+    detect: "container restart count và CUDA OOM logs"
+    respond: "giảm batch động, đặt giới hạn request size, rollout cấu hình an toàn"
+  - what: "GPU node unavailable/driver lỗi"
+    detect: "node NotReady, taint và giảm số endpoint healthy"
+    respond: "drain node, failover sang node pool dự phòng, bật degraded mode CPU cho request ưu tiên thấp"

@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ocr-inference
+  labels:
+    app: ocr-inference
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ocr-inference
+  template:
+    metadata:
+      labels:
+        app: ocr-inference
+    spec:
+      containers:
+        - name: inference
+          image: ghcr.io/example/ocr-inference:latest
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+              nvidia.com/gpu: 1
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+              nvidia.com/gpu: 1

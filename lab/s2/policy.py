@@ -58,7 +58,42 @@ def policy_queue(obs: Obs, mem: dict) -> int:
       * a burst that lasts less than one cold start
       * scaling down too eagerly, then paying the cold start again
     """
-    raise NotImplementedError("TODO: section 2, stage 6")
+    current = obs.ready + obs.starting
+    interval = DECIDE_EVERY
+
+    # work expected to arrive while new workers are still cold
+    warmup_horizon = max(interval, int(math.ceil(obs.cold_s)))
+    recent = mem.setdefault("arrivals", [])
+    recent.append((obs.t, obs.waiting + obs.running))
+    recent[:] = [(t, q) for (t, q) in recent if obs.t - t <= max(30, warmup_horizon)]
+
+    if len(recent) >= 2:
+        dt = max(1.0, recent[-1][0] - recent[0][0])
+        dqueue = recent[-1][1] - recent[0][1]
+        backlog_growth = max(0.0, dqueue / dt)
+    else:
+        backlog_growth = 0.0
+
+    # clear backlog within one cold-start window, plus absorb predicted growth.
+    demand = obs.waiting + backlog_growth * warmup_horizon
+    per_worker_window = max(1e-6, obs.capacity * interval)
+    need_for_queue = int(math.ceil(demand / per_worker_window))
+
+    # keep enough workers for current running tasks too.
+    need_for_running = int(math.ceil(obs.running / max(1e-6, obs.capacity)))
+    target = max(MIN_WORKERS, need_for_queue, need_for_running)
+
+    # starting workers are already paid and coming soon.
+    desired = max(target, current)
+
+    # conservative downscale: only when queue has stayed empty for a while.
+    quiet = mem.get("quiet", 0)
+    quiet = quiet + interval if obs.waiting == 0 and obs.running <= obs.ready else 0
+    mem["quiet"] = quiet
+    if quiet >= max(30, int(math.ceil(obs.cold_s))) and obs.starting == 0:
+        desired = max(MIN_WORKERS, min(desired, obs.ready - 1))
+
+    return desired
 
 
 POLICIES = {"cpu": policy_cpu, "queue": policy_queue}

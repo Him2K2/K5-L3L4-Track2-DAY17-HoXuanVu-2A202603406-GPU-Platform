@@ -1,0 +1,11 @@
+{
+  "source": "bench_baseline_recovered.json",
+  "gpu": "Tesla T4",
+  "valid": true,
+  "X_gpu_img_s": 1846,
+  "batch": 16,
+  "p50_ms": 3.40,
+  "p95_ms": 3.74,
+  "T_cold_s": 0.2,
+  "time": 1796128476.0
+}
